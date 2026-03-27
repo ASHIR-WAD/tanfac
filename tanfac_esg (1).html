@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TANFAC Industries — ESG Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#060d0a;--forest:#0d2416;--moss:#1a4030;--leaf:#2d7a52;--mint:#4ec98a;--gold:#c9a227;--amber:#e8c84a;--blue:#1e6fa8;--sky:#4ab0e8;--cream:#f2edd8;--fog:rgba(242,237,216,0.07);--border:rgba(78,201,138,0.18)}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--deep);color:var(--cream);font-family:'DM Mono',monospace;overflow-x:hidden;cursor:none}
+.cursor{position:fixed;width:12px;height:12px;border-radius:50%;background:var(--mint);pointer-events:none;z-index:9999;mix-blend-mode:screen}
+.cursor-ring{position:fixed;width:40px;height:40px;border-radius:50%;border:1px solid rgba(78,201,138,0.4);pointer-events:none;z-index:9998}
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.04) 2px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:9997}
+
+/* ===== GATE SYSTEM ===== */
+.gate-wrapper{position:relative;overflow:hidden}
+.gate-panel{position:absolute;top:0;height:100%;width:50%;background:var(--deep);z-index:10;transition:transform 1.2s cubic-bezier(0.76,0,0.24,1);pointer-events:none;will-change:transform}
+.gate-panel.left{left:0;transform:translateX(0)}
+.gate-panel.right{right:0;transform:translateX(0)}
+.gate-panel.left::after{content:'';position:absolute;right:0;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,transparent,var(--mint) 30%,var(--mint) 70%,transparent);box-shadow:0 0 20px var(--mint)}
+.gate-panel.right::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,transparent,var(--mint) 30%,var(--mint) 70%,transparent);box-shadow:0 0 20px var(--mint)}
+.gate-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Playfair Display',serif;font-size:clamp(1rem,3vw,2.2rem);font-weight:900;letter-spacing:0.15em;opacity:0.1;white-space:nowrap;transition:opacity .5s}
+.gate-wrapper.open .gate-label{opacity:0}
+.gate-wrapper.open .gate-panel.left{transform:translateX(-100%)}
+.gate-wrapper.open .gate-panel.right{transform:translateX(100%)}
+.gate-content{position:relative;z-index:1}
+
+/* gate panel for soc/gov use different glow color */
+.gate-soc .gate-panel.left::after,.gate-soc .gate-panel.right::after{background:linear-gradient(to bottom,transparent,var(--sky) 30%,var(--sky) 70%,transparent);box-shadow:0 0 20px var(--sky)}
+.gate-gov .gate-panel.left::after,.gate-gov .gate-panel.right::after{background:linear-gradient(to bottom,transparent,var(--amber) 30%,var(--amber) 70%,transparent);box-shadow:0 0 20px var(--amber)}
+
+/* ===== HERO ===== */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:4rem 2rem;overflow:hidden;z-index:1}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(29,100,64,0.35) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 20% 70%,rgba(30,111,168,0.15) 0%,transparent 60%),radial-gradient(ellipse 30% 30% at 80% 20%,rgba(201,162,39,0.1) 0%,transparent 60%);animation:pulseBG 8s ease-in-out infinite alternate}
+@keyframes pulseBG{from{opacity:.7}to{opacity:1}}
+.ticker-band{position:absolute;top:2rem;left:0;right:0;overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.5rem 0;background:rgba(13,36,22,0.6)}
+.ticker-inner{display:flex;gap:3rem;animation:ticker 30s linear infinite;white-space:nowrap}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{font-size:.65rem;letter-spacing:.12em;color:rgba(78,201,138,0.7);text-transform:uppercase}
+.ticker-item span{color:var(--amber);margin-left:.5rem}
+.hero-label{font-size:.6rem;letter-spacing:.25em;color:var(--mint);text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .5s forwards}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,9vw,8rem);font-weight:900;line-height:.9;letter-spacing:-.02em;margin-bottom:1rem;opacity:0;animation:fadeUp 1s .7s forwards}
+.hero-title .t1{color:var(--cream);display:block}
+.hero-title .t2{color:transparent;-webkit-text-stroke:1px var(--mint);display:block}
+.hero-sub{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2.5vw,1.5rem);font-style:italic;color:rgba(242,237,216,0.55);max-width:600px;margin:1.5rem auto 3rem;line-height:1.6;opacity:0;animation:fadeUp 1s 1s forwards}
+.esg-score-row{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem;opacity:0;animation:fadeUp 1s 1.2s forwards}
+.score-pill{position:relative;display:flex;align-items:center;gap:.8rem;padding:.8rem 1.6rem;border:1px solid;border-radius:100px;background:rgba(13,36,22,0.6);backdrop-filter:blur(10px);overflow:hidden;cursor:default}
+.score-pill::before{content:'';position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .3s}
+.score-pill:hover::before{opacity:.08}
+.score-pill.env{border-color:var(--mint);color:var(--mint)}.score-pill.soc{border-color:var(--sky);color:var(--sky)}.score-pill.gov{border-color:var(--amber);color:var(--amber)}
+.score-icon{font-size:1.3rem}.score-label{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;display:block;opacity:.7}.score-val{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700}
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;opacity:0;animation:fadeUp 1s 2s forwards}
+.scroll-hint span{font-size:.55rem;letter-spacing:.2em;color:rgba(242,237,216,0.3);text-transform:uppercase}
+.scroll-arrow{width:1px;height:40px;background:linear-gradient(to bottom,var(--mint),transparent);animation:scrollPulse 2s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(.6) translateY(-5px)}50%{opacity:1;transform:scaleY(1) translateY(5px)}}
+
+/* ===== LAYOUT ===== */
+.section{position:relative;padding:6rem 2rem;max-width:1300px;margin:0 auto;z-index:1}
+.section-divider{width:100%;height:1px;background:linear-gradient(to right,transparent,var(--border),transparent)}
+.sec-tag{font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center;gap:1rem}
+.sec-tag::before{content:'';width:2rem;height:1px;background:currentColor;display:inline-block}
+.sec-title{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5vw,4.5rem);font-weight:900;line-height:1;margin-bottom:1rem}
+.sec-desc{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15rem;color:rgba(242,237,216,0.5);max-width:600px;line-height:1.7;margin-bottom:4rem}
+.env-color{color:var(--mint)}.soc-color{color:var(--sky)}.gov-color{color:var(--amber)}
+
+/* ===== ENV CARDS ===== */
+.env-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.5rem}
+.env-card{position:relative;padding:1.8rem;border:1px solid var(--border);border-radius:2px;background:var(--fog);overflow:hidden;transition:border-color .3s,transform .3s,box-shadow .3s;opacity:0;transform:translateY(30px)}
+.env-card.visible{opacity:1;transform:translateY(0);transition:opacity .6s,transform .6s,border-color .3s,box-shadow .3s}
+.env-card:hover{border-color:var(--mint);transform:translateY(-4px);box-shadow:0 20px 60px rgba(78,201,138,0.08)}
+.env-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--mint),transparent);transform:scaleX(0);transition:transform .4s}
+.env-card:hover::after{transform:scaleX(1)}
+.card-anim-box{width:100%;height:130px;margin-bottom:1rem;display:flex;align-items:center;justify-content:center}
+.card-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:.8rem;color:var(--cream)}
+.card-body{font-size:.7rem;line-height:1.8;color:rgba(242,237,216,0.55)}
+.stat-hl{display:inline-block;background:rgba(78,201,138,0.12);border:1px solid rgba(78,201,138,0.3);color:var(--mint);padding:.12rem .45rem;border-radius:2px;font-weight:500;font-size:.82rem;margin:.1rem 0}
+.co2-banner{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);margin:3rem 0;overflow:hidden}
+.co2-stat{background:var(--deep);padding:2.5rem;text-align:center;position:relative;overflow:hidden}
+.co2-stat::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(78,201,138,0.08) 0%,transparent 70%)}
+.co2-num{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:900;color:var(--mint);display:block;line-height:1}
+.co2-unit{font-size:.6rem;letter-spacing:.2em;color:rgba(242,237,216,0.4);text-transform:uppercase;margin-top:.5rem}
+.charts-row{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;margin:3rem 0}
+.ring-chart{text-align:center}
+.ring-label{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;margin-top:.5rem;opacity:.5}
+
+/* ===== SOCIAL ===== */
+.social-layout{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.training-meter{margin:1.5rem 0}
+.meter-label{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(242,237,216,0.5);margin-bottom:.5rem}
+.meter-bar{height:4px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden}
+.meter-fill{height:100%;border-radius:2px;width:0;transition:width 1.5s cubic-bezier(.23,1,.32,1)}
+.meter-fill.sky{background:linear-gradient(to right,var(--blue),var(--sky))}
+.meter-val{font-family:'Playfair Display',serif;font-size:1rem;color:var(--sky);margin-top:.4rem}
+.csr-timeline{position:relative;padding-left:2rem}
+.csr-timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--sky),transparent)}
+.csr-item{position:relative;margin-bottom:2rem;opacity:0;transform:translateX(-20px)}
+.csr-item.visible{opacity:1;transform:translateX(0);transition:opacity .5s,transform .5s}
+.csr-item::before{content:'';position:absolute;left:-2.35rem;top:.3rem;width:8px;height:8px;border-radius:50%;background:var(--sky);box-shadow:0 0 12px var(--sky)}
+.csr-year{font-size:.6rem;color:var(--sky);letter-spacing:.15em}
+.csr-amount{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--cream)}
+.csr-label{font-size:.65rem;color:rgba(242,237,216,0.4)}
+.csr-programs{display:flex;flex-direction:column;gap:1rem}
+.prog-item{display:flex;align-items:flex-start;gap:1rem;padding:1rem;border:1px solid rgba(74,176,232,0.15);border-radius:2px;background:rgba(30,111,168,0.06);opacity:0;transform:translateY(20px)}
+.prog-item.visible{opacity:1;transform:translateY(0);transition:opacity .5s,transform .5s}
+.prog-icon-box{flex-shrink:0;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
+.prog-title{font-size:.8rem;font-weight:500;color:var(--sky)}
+.prog-desc{font-size:.65rem;color:rgba(242,237,216,0.45);margin-top:.2rem;line-height:1.6}
+
+/* ===== GOVERNANCE ===== */
+.gov-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:rgba(201,162,39,0.15);border:1px solid rgba(201,162,39,0.15);overflow:hidden;margin-bottom:3rem}
+.gov-cell{background:var(--deep);padding:2rem;position:relative;overflow:hidden;opacity:0}
+.gov-cell.visible{opacity:1;animation:govReveal .6s forwards}
+@keyframes govReveal{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.gov-cell::before{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+.gov-cell:hover::before{transform:scaleX(1)}
+.gov-cell-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--amber);margin-bottom:.6rem}
+.gov-cell-body{font-size:.65rem;color:rgba(242,237,216,0.5);line-height:1.8}
+.cert-badge{display:flex;align-items:center;gap:.6rem;padding:.6rem 1.2rem;border:1px solid rgba(201,162,39,0.3);border-radius:100px;font-size:.65rem;letter-spacing:.1em;color:var(--amber);background:rgba(201,162,39,0.05);opacity:0;transform:scale(.8);transition:opacity .4s,transform .4s}
+.cert-badge.visible{opacity:1;transform:scale(1)}
+.cert-badge:hover{background:rgba(201,162,39,0.12)}
+.certification-strip{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:2rem}
+
+/* ===== FOOTER ===== */
+.footer{position:relative;padding:4rem 2rem;text-align:center;border-top:1px solid var(--border);z-index:1}
+.footer-logo{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;background:linear-gradient(135deg,var(--mint),var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem}
+.footer-sub{font-size:.6rem;letter-spacing:.2em;color:rgba(242,237,216,0.3);text-transform:uppercase}
+.footer-disclaimer{font-size:.55rem;color:rgba(242,237,216,0.2);max-width:600px;margin:2rem auto 0;line-height:1.7}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulseRing{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+
+/* ===== PER-CARD SVG KEYFRAMES ===== */
+@keyframes trunkGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes branchGrow{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+@keyframes leafPop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes leafFall{0%{transform:translate(0,0) rotate(0deg);opacity:.9}100%{transform:translate(var(--fx,20px),70px) rotate(var(--fr,200deg));opacity:0}}
+@keyframes dropFall{0%{transform:translateY(-8px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(88px);opacity:0}}
+@keyframes ripple{0%{r:4;opacity:.7}100%{r:36;opacity:0}}
+@keyframes waveFlow{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes recycleSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes arrowPulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes boltFlash{0%,88%,100%{opacity:.1}92%,96%{opacity:1}}
+@keyframes vfdSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes ledOn{0%,49%{opacity:.15}50%,100%{opacity:1}}
+@keyframes smokeRise{0%{transform:translateY(0) scale(1);opacity:.5}100%{transform:translateY(-45px) scale(2.5);opacity:0}}
+@keyframes strikeThru{0%{width:0}100%{width:64px}}
+@keyframes shieldPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes checkDraw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes heartBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.3)}28%{transform:scale(1)}42%{transform:scale(1.18)}70%{transform:scale(1)}}
+@keyframes ecgDraw{from{stroke-dashoffset:280}to{stroke-dashoffset:0}}
+@keyframes capBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes starPop{0%{transform:scale(0) rotate(0);opacity:0}60%{transform:scale(1.3) rotate(180deg);opacity:1}100%{transform:scale(1) rotate(360deg);opacity:1}}
+@keyframes needleSew{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+@keyframes handRaise{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes zeroStroke{from{stroke-dashoffset:52}to{stroke-dashoffset:0}}
+@keyframes strikeLine{from{stroke-dashoffset:18}to{stroke-dashoffset:0}}
+@keyframes scaleBalance{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes docSlide{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes alarmFlash{0%,100%{opacity:.9;filter:drop-shadow(0 0 4px var(--amber))}50%{opacity:1;filter:drop-shadow(0 0 16px #fff) drop-shadow(0 0 30px var(--amber))}}
+@keyframes bellWave{0%{transform:rotate(0)}20%{transform:rotate(-15deg)}40%{transform:rotate(15deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(8deg)}100%{transform:rotate(0)}}
+@keyframes ringExpand{0%{transform:scale(.5);opacity:.7}100%{transform:scale(2.5);opacity:0}}
+@keyframes ghgReduce{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+
+@media(max-width:768px){.social-layout{grid-template-columns:1fr}.gov-grid{grid-template-columns:1fr}.co2-banner{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="ticker-band"><div class="ticker-inner">
+    <span class="ticker-item">NSE: TANFAC <span>₹1,162.80</span></span>
+    <span class="ticker-item">Market Cap <span>₹747 Cr</span></span>
+    <span class="ticker-item">ESG Score <span>AA</span></span>
+    <span class="ticker-item">ZLD Status <span>✓ ACHIEVED</span></span>
+    <span class="ticker-item">ISO 45001:2018 <span>CERTIFIED</span></span>
+    <span class="ticker-item">GHG Saved <span>6,203 MT CO₂</span></span>
+    <span class="ticker-item">CSR Spend FY25 <span>₹147.98 L</span></span>
+    <span class="ticker-item">NSE: TANFAC <span>₹1,162.80</span></span>
+    <span class="ticker-item">Market Cap <span>₹747 Cr</span></span>
+    <span class="ticker-item">ESG Score <span>AA</span></span>
+    <span class="ticker-item">ZLD Status <span>✓ ACHIEVED</span></span>
+    <span class="ticker-item">ISO 45001:2018 <span>CERTIFIED</span></span>
+    <span class="ticker-item">GHG Saved <span>6,203 MT CO₂</span></span>
+    <span class="ticker-item">CSR Spend FY25 <span>₹147.98 L</span></span>
+  </div></div>
+  <p class="hero-label">Equity Research — ESG Deep Dive</p>
+  <h1 class="hero-title"><span class="t1">TANFAC</span><span class="t2">Industries</span></h1>
+  <p class="hero-sub">A rigorous Environmental, Social &amp; Governance analysis of Tanfac Industries Limited — pioneers of responsible chemical manufacturing in India.</p>
+  <div class="esg-score-row">
+    <div class="score-pill env"><span class="score-icon">🌿</span><div><span class="score-label">Environmental</span><span class="score-val">A+</span></div></div>
+    <div class="score-pill soc"><span class="score-icon">🤝</span><div><span class="score-label">Social</span><span class="score-val">A</span></div></div>
+    <div class="score-pill gov"><span class="score-icon">⚖️</span><div><span class="score-label">Governance</span><span class="score-val">A+</span></div></div>
+  </div>
+  <div class="scroll-hint"><span>Scroll to Explore</span><div class="scroll-arrow"></div></div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ENVIRONMENTAL GATE -->
+<div class="gate-wrapper gate-env" id="gate-env">
+  <div class="gate-panel left"><div class="gate-label" style="color:var(--mint)">ENVIRONMENTAL</div></div>
+  <div class="gate-panel right"><div class="gate-label" style="color:var(--mint)">STEWARDSHIP</div></div>
+  <div class="gate-content">
+  <section class="section">
+    <p class="sec-tag env-color">01 — Environmental Stewardship</p>
+    <h2 class="sec-title" style="color:var(--cream)">Green by <span class="env-color">Design</span></h2>
+    <p class="sec-desc">Minimizing ecological footprint through resource optimization, waste elimination, and active climate action across all operations.</p>
+
+    <div class="co2-banner">
+      <div class="co2-stat"><span class="co2-num" id="co2-1">0</span><p class="co2-unit">MT CO₂ saved / year · Waste Heat Recovery</p></div>
+      <div class="co2-stat"><span class="co2-num" id="co2-2">0</span><p class="co2-unit">MT CO₂ avoided in FY23 · Boiler Stoppage</p></div>
+    </div>
+
+    <div class="env-grid">
+
+      <!-- Card: GHG / Climate -->
+      <div class="env-card">
+        <div class="card-anim-box">
+          <svg viewBox="0 0 160 120" width="155" height="118" xmlns="http://www.w3.org/2000/svg">
+            <!-- Factory chimney -->
+            <rect x="20" y="70" width="18" height="40" rx="2" fill="#1a4030"/>
+            <rect x="55" y="55" width="18" height="55" rx="2" fill="#1a4030"/>
+            <rect x="90" y="65" width="18" height="45" rx="2" fill="#1a4030"/>
+            <!-- smoke plumes (fading = reduced) -->
+            <ellipse cx="29" cy="62" rx="8" ry="6" fill="rgba(200,200,200,0.08)" style="animation:smokeRise 2.5s .0s ease-out infinite"/>
+            <ellipse cx="64" cy="46" rx="9" ry="7" fill="rgba(200,200,200,0.07)" style="animation:smokeRise 2.5s .6s ease-out infinite"/>
+            <ellipse cx="99" cy="56" rx="8" ry="6" fill="rgba(200,200,200,0.06)" style="animation:smokeRise 2.5s 1.2s ease-out infinite"/>
+            <!-- CO2 text -->
+            <text x="130" y="52" text-anchor="middle" font-family="Playfair Display,serif" font-size="22" font-weight="900" fill="#4ec98a">CO₂</text>
+            <!-- strikethrough -->
+            <line x1="110" y1="38" x2="150" y2="38" stroke="#c0392b" stroke-width="3.5" stroke-linecap="round"
+              stroke-dasharray="48" stroke-dashoffset="48" style="animation:ghgReduce .8s 1.2s ease forwards"/>
+            <!-- down arrow -->
+            <path d="M130,58 L130,72 M124,66 L130,73 L136,66" stroke="#4ec98a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- savings label -->
+            <text x="80" y="114" text-anchor="middle" font-family="DM Mono,monospace" font-size="7.5" fill="#4ec98a" letter-spacing="1" opacity=".7">−6,203 MT CO₂/YR</text>
+          </svg>
+        </div>
+        <h3 class="card-title">Climate Action &amp; GHG</h3>
+        <p class="card-body">Waste heat recovered from Sulphuric Acid plant replaces steam in HF distillation, cutting <span class="stat-hl">~1,047 MT CO₂/yr</span>. Stopping a process boiler in FY23 avoided <span class="stat-hl">5,156 MT CO₂</span>. Energy capex of <span class="stat-hl">₹319 lakhs in FY25</span>.</p>
+      </div>
+
+      <!-- Card: Water Management -->
+      <div class="env-card">
+        <div class="card-anim-box">
+          <svg viewBox="0 0 160 120" width="155" height="118" xmlns="http://www.w3.org/2000/svg">
+            <!-- falling rain drops -->
+            <ellipse cx="35" cy="5" rx="5" ry="9" fill="#4ab0e8" style="animation:dropFall 2s .0s ease-in infinite"/>
+            <ellipse cx="60" cy="5" rx="5" ry="9" fill="#4ab0e8" style="animation:dropFall 2s .4s ease-in infinite"/>
+            <ellipse cx="85" cy="5" rx="5" ry="9" fill="#1e6fa8" style="animation:dropFall 2s .8s ease-in infinite"/>
+            <ellipse cx="110" cy="5" rx="5" ry="9" fill="#4ab0e8" style="animation:dropFall 2s 1.2s ease-in infinite"/>
+            <ellipse cx="135" cy="5" rx="5" ry="9" fill="#4ab0e8" style="animation:dropFall 2s 1.6s ease-in infinite"/>
+            <!-- ripple group -->
+            <circle cx="80" cy="85" r="4" fill="none" stroke="#4ab0e8" stroke-width="1.5" style="animation:ripple 2.2s .0s ease-out infinite"/>
+            <circle cx="80" cy="85" r="4" fill="none" stroke="#4ab0e8" stroke-width="1.2" style="animation:ripple 2.2s .7s ease-out infinite"/>
+            <circle cx="80" cy="85" r="4" fill="none" stroke="#1e6fa8" stroke-width="1" style="animation:ripple 2.2s 1.4s ease-out infinite"/>
+            <!-- wave strip at bottom -->
+            <clipPath id="wc"><rect x="0" y="95" width="160" height="22"/></clipPath>
+            <g clip-path="url(#wc)">
+              <path d="M-160,102 Q-120,94 -80,102 Q-40,110 0,102 Q40,94 80,102 Q120,110 160,102 Q200,94 240,102 Q280,110 320,102" fill="none" stroke="#4ab0e8" stroke-width="3" opacity=".35" style="animation:waveFlow 3s linear infinite"/>
+              <path d="M-160,108 Q-120,100 -80,108 Q-40,116 0,108 Q40,100 80,108 Q120,116 160,108 Q200,100 240,108 Q280,116 320,108" fill="none" stroke="#1e6fa8" stroke-width="2" opacity=".25" style="animation:waveFlow 5s linear infinite"/>
+            </g>
+            <text x="80" y="93" text-anchor="middle" font-family="DM Mono,monospace" font-size="7.5" fill="#4ab0e8" letter-spacing="2" opacity=".7">ZERO LIQUID DISCHARGE</text>
+          </svg>
+        </div>
+        <h3 class="card-title">Water Management</h3>
+        <p class="card-body">TANFAC pursues <span class="stat-hl">Zero Liquid Discharge (ZLD)</span> by recycling treated effluent 100% on-site. Rainwater harvesting and groundwater recharge further reduce freshwater dependency.</p>
+      </div>
+
+      <!-- Card: Waste Management — spinning recycle symbol -->
+      <div class="env-card">
+        <div class="card-anim-box">
+          <svg viewBox="0 0 160 120" width="155" height="118" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(80,52)" style="animation:recycleSpin 5s linear infinite;transform-box:fill-box;transform-origin:center">
+              <path d="M0,-38 L11,-20 L5,-20 Q10,0 30,10 L22,20 Q-6,8 -8,-20 L-15,-20 Z" fill="#4ec98a" opacity=".95"/>
+              <path d="M33,19 L13,19 L20,8 Q2,-2 -10,12 L-19,4 Q2,-18 24,2 L29,-9 Z" fill="#2d7a52" opacity=".95"/>
+              <path d="M-33,19 L-19,8 L-15,19 Q5,28 20,14 L24,24 Q4,44 -22,26 L-25,36 Z" fill="#1a5c38" opacity=".95"/>
+              <circle r="9" fill="#4ec98a" opacity=".7"/>
+            </g>
+            <!-- 3R labels with pulse -->
+            <text x="30" y="98" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#4ec98a" font-weight="500" style="animation:arrowPulse 2s .0s ease-in-out infinite">REDUCE</text>
+            <text x="80" y="112" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#4ec98a" font-weight="500" style="animation:arrowPulse 2s .6s ease-in-out infinite">REUSE</text>
+            <text x="130" y="98" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#4ec98a" font-weight="500" style="animation:arrowPulse 2s 1.2s ease-in-out infinite">RECYCLE</text>
+            <!-- ETP sludge box going in -->
+            <rect x="3" y="65" width="24" height="16" rx="3" fill="#1a4030" stroke="#4ec98a" stroke-width="1" opacity=".6" style="animation:arrowPulse 2s .3s ease-in-out infinite"/>
+            <text x="15" y="77" text-anchor="middle" font-family="DM Mono,monospace" font-size="5.5" fill="#4ec98a">SLUDGE</text>
+          </svg>
+        </div>
+        <h3 class="card-title">Waste Management</h3>
+        <p class="card-body">Strict adherence to the <span class="stat-hl">3R Principles</span> — Reduce, Reuse, Recycle. ETP sludge co-processed in cement kilns. Waste segregated at source across all plant operations.</p>
+      </div>
+
+      <!-- Card: Energy Conservation — VFD + lightning + LED grid -->
+      <div class="env-card">
+        <div class="card-anim-box">
+          <svg viewBox="0 0 160 120" width="155" height="118" xmlns="http://www.w3.org/2000/svg">
+            <!-- VFD motor circle -->
+            <circle cx="32" cy="55" r="24" fill="none" stroke="#c9a227" stroke-width="2" opacity=".35"/>
+            <circle cx="32" cy="55" r="18" fill="none" stroke="#e8c84a" stroke-width="1" opacity=".2"/>
+            <line x1="32" y1="31" x2="32" y2="79" stroke="#e8c84a" stroke-width="3" stroke-linecap="round" style="transform-origin:32px 55px;animation:vfdSpin 1.6s linear infinite"/>
+            <line x1="8" y1="55" x2="56" y2="55" stroke="#c9a227" stroke-width="2" stroke-linecap="round" opacity=".5" style="transform-origin:32px 55px;animation:vfdSpin 1.6s linear infinite"/>
+            <text x="32" y="93" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#c9a227" letter-spacing="1.5">VFD</text>
+            <!-- main lightning bolt -->
+            <path d="M90,5 L73,52 L86,50 L68,105 L110,42 L96,45 Z" fill="#e8c84a" style="animation:boltFlash 2.2s ease-in-out infinite;filter:drop-shadow(0 0 6px #e8c84a)"/>
+            <!-- LED matrix grid -->
+            <rect x="122" y="18" width="10" height="10" rx="2" fill="#e8c84a" style="animation:ledOn 1.4s .00s step-end infinite"/>
+            <rect x="136" y="18" width="10" height="10" rx="2" fill="#e8c84a" style="animation:ledOn 1.4s .20s step-end infinite"/>
+            <rect x="122" y="32" width="10" height="10" rx="2" fill="#e8c84a" style="animation:ledOn 1.4s .40s step-end infinite"/>
+            <rect x="136" y="32" width="10" height="10" rx="2" fill="#e8c84a" style="animation:ledOn 1.4s .60s step-end infinite"/>
+            <rect x="122" y="46" width="10" height="10" rx="2" fill="#e8c84a" style="animation:ledOn 1.4s .10s step-end infinite"/>
+            <rect x="136" y="46" width="10" height="10" rx="2" fill="#e8c84a" style="animation:ledOn 1.4s .30s step-end infinite"/>
+            <text x="141" y="72" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#c9a227" letter-spacing="1">LED</text>
+            <text x="80" y="115" text-anchor="middle" font-family="DM Mono,monospace" font-size="7.5" fill="#c9a227" letter-spacing="1" opacity=".7">₹319 L INVESTED FY25</text>
+          </svg>
+        </div>
+        <h3 class="card-title">Energy Conservation</h3>
+        <p class="card-body">Capital investments of <span class="stat-hl">₹319 lakhs in FY25</span> via Vapour Absorption Machines, Variable Frequency Drives (VFDs), and full transition to <span class="stat-hl">LED lighting</span> across facilities.</p>
+      </div>
+
+      <!-- Card: Green Belt — growing tree with falling leaves -->
+      <div class="env-card">
+        <div class="card-anim-box">
+          <svg viewBox="0 0 160 125" width="155" height="123" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground -->
+            <ellipse cx="80" cy="118" rx="50" ry="7" fill="#1a4030" opacity=".5"/>
+            <!-- Trunk grows up from ground -->
+            <rect x="73" y="68" width="14" height="48" rx="5" fill="#6b4226"
+              style="transform-origin:80px 116px;animation:trunkGrow 1s .3s cubic-bezier(.23,1,.32,1) both"/>
+            <!-- Branches -->
+            <line x1="80" y1="90" x2="42" y2="64" stroke="#5a3820" stroke-width="6" stroke-linecap="round"
+              stroke-dasharray="60" stroke-dashoffset="60" style="animation:branchGrow .9s .9s ease forwards"/>
+            <line x1="80" y1="84" x2="118" y2="60" stroke="#5a3820" stroke-width="6" stroke-linecap="round"
+              stroke-dasharray="60" stroke-dashoffset="60" style="animation:branchGrow .9s 1.1s ease forwards"/>
+            <line x1="80" y1="78" x2="58" y2="44" stroke="#4a2f18" stroke-width="4" stroke-linecap="round"
+              stroke-dasharray="50" stroke-dashoffset="50" style="animation:branchGrow .7s 1.3s ease forwards"/>
+            <!-- Canopy layers, pop in sequence -->
+            <ellipse cx="80" cy="62" rx="44" ry="33" fill="#165c35"
+              style="transform-origin:80px 62px;transform:scale(0);animation:leafPop .8s 1.3s cubic-bezier(.23,1,.32,1) forwards"/>
+            <ellipse cx="80" cy="44" rx="32" ry="24" fill="#1e7a45"
+              style="transform-origin:80px 44px;transform:scale(0);animation:leafPop .7s 1.5s cubic-bezier(.23,1,.32,1) forwards"/>
+            <ellipse cx="80" cy="30" rx="22" ry="17" fill="#2d9455"
+              style="transform-origin:80px 30px;transform:scale(0);animation:leafPop .7s 1.7s cubic-bezier(.23,1,.32,1) forwards"/>
+            <ellipse cx="80" cy="18" rx="13" ry="10" fill="#4ec98a"
+              style="transform-origin:80px 18px;transform:scale(0);animation:leafPop .6s 1.9s cubic-bezier(.23,1,.32,1) forwards"/>
+            <!-- Falling leaves -->
+            <ellipse cx="52" cy="45" rx="5" ry="4" fill="#4ec98a" opacity=".85"
+              style="--fx:-28px;--fr:220deg;animation:leafFall 3.8s 2.2s ease-in infinite"/>
+            <ellipse cx="110" cy="40" rx="4" ry="3" fill="#2d9455" opacity=".8"
+              style="--fx:22px;--fr:-170deg;animation:leafFall 3.8s 2.9s ease-in infinite"/>
+            <ellipse cx="72" cy="25" rx="4" ry="3" fill="#4ec98a" opacity=".75"
+              style="--fx:-18px;--fr:260deg;animation:leafFall 3.8s 3.5s ease-in infinite"/>
+            <ellipse cx="95" cy="30" rx="4" ry="3" fill="#1e7a45" opacity=".8"
+              style="--fx:16px;--fr:-140deg;animation:leafFall 3.8s 4.0s ease-in infinite"/>
+            <!-- 60 ACRES label -->
+            <text x="80" y="112" text-anchor="middle" font-family="DM Mono,monospace" font-size="7.5"
+              fill="#4ec98a" letter-spacing="2" opacity=".6">60-ACRE GREEN BELT</text>
+          </svg>
+        </div>
+        <h3 class="card-title">Green Belt &amp; Biodiversity</h3>
+        <p class="card-body">Extensive green belt maintained within and beyond the <span class="stat-hl">60-acre factory premises</span>, supporting local biodiversity, acting as a carbon sink, and providing an ecological buffer for surrounding communities.</p>
+      </div>
+
+    </div><!-- /env-grid -->
+
+    <!-- Ring charts -->
+    <div class="charts-row">
+      <div class="ring-chart"><svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(78,201,138,0.1)" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--mint)" stroke-width="10"
+          stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"
+          transform="rotate(-90 60 60)" id="ring-env" style="transition:stroke-dashoffset 2s cubic-bezier(.23,1,.32,1)"/>
+        <text x="60" y="64" text-anchor="middle" fill="var(--mint)" font-family="Playfair Display,serif" font-size="16" font-weight="700">ZLD</text>
+      </svg><p class="ring-label">Water Recycling</p></div>
+      <div class="ring-chart"><svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(201,162,39,0.1)" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--gold)" stroke-width="10"
+          stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"
+          transform="rotate(-90 60 60)" id="ring-energy" style="transition:stroke-dashoffset 2s .3s cubic-bezier(.23,1,.32,1)"/>
+        <text x="60" y="60" text-anchor="middle" fill="var(--amber)" font-family="Playfair Display,serif" font-size="13" font-weight="700">₹319L</text>
+        <text x="60" y="74" text-anchor="middle" fill="var(--amber)" font-family="DM Mono,monospace" font-size="8">FY25</text>
+      </svg><p class="ring-label">Energy Capex</p></div>
+      <div class="ring-chart"><svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(74,176,232,0.1)" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--sky)" stroke-width="10"
+          stroke-dasharray="314" stroke-dashoffset="314" stroke-linecap="round"
+          transform="rotate(-90 60 60)" id="ring-ghg" style="transition:stroke-dashoffset 2s .6s cubic-bezier(.23,1,.32,1)"/>
+        <text x="60" y="60" text-anchor="middle" fill="var(--sky)" font-family="Playfair Display,serif" font-size="12" font-weight="700">6,203</text>
+        <text x="60" y="73" text-anchor="middle" fill="var(--sky)" font-family="DM Mono,monospace" font-size="7">MT CO₂</text>
+      </svg><p class="ring-label">GHG Reduction</p></div>
+    </div>
+  </section>
+  </div><!-- /gate-content -->
+</div><!-- /gate-env -->
+
+<div class="section-divider"></div>
+
+<!-- SOCIAL GATE -->
+<div class="gate-wrapper gate-soc" id="gate-soc">
+  <div class="gate-panel left"><div class="gate-label" style="color:var(--sky)">SOCIAL</div></div>
+  <div class="gate-panel right"><div class="gate-label" style="color:var(--sky)">RESPONSIBILITY</div></div>
+  <div class="gate-content">
+  <section class="section">
+    <p class="sec-tag soc-color">02 — Social Responsibility</p>
+    <h2 class="sec-title">People at the <span class="soc-color">Core</span></h2>
+    <p class="sec-desc">Robust worker welfare, zero-tolerance human rights policies, and community development at the heart of TANFAC's social contract.</p>
+
+    <div class="social-layout">
+      <div>
+        <h4 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.5rem;color:var(--sky)">Human Capital Metrics</h4>
+        <div class="training-meter">
+          <p class="meter-label">Avg Training Hours / Employee — FY25</p>
+          <div class="meter-bar"><div class="meter-fill sky" id="train-bar"></div></div>
+          <p class="meter-val" id="train-val">0 hrs</p>
+        </div>
+        <div class="training-meter">
+          <p class="meter-label">ISO 45001 OHS Compliance</p>
+          <div class="meter-bar"><div class="meter-fill sky" id="iso-bar"></div></div>
+          <p class="meter-val" style="font-family:'Playfair Display',serif;color:var(--sky)">100% Certified</p>
+        </div>
+        <div class="training-meter">
+          <p class="meter-label">Zero Accidents Record</p>
+          <div class="meter-bar"><div class="meter-fill sky" id="acc-bar"></div></div>
+          <p class="meter-val" style="font-family:'Playfair Display',serif;color:var(--sky)">Zero Incidents</p>
+        </div>
+
+        <!-- OHS Shield SVG -->
+        <div style="display:flex;justify-content:center;margin:2rem 0">
+          <svg viewBox="0 0 140 110" width="140" height="110" xmlns="http://www.w3.org/2000/svg">
+            <path d="M70,6 L112,24 L112,60 Q112,88 70,100 Q28,88 28,60 L28,24 Z"
+              fill="rgba(74,176,232,0.1)" stroke="#4ab0e8" stroke-width="2"
+              style="animation:shieldPulse 2.2s ease-in-out infinite"/>
+            <path d="M70,6 L112,24 L112,60 Q112,88 70,100 Q28,88 28,60 L28,24 Z"
+              fill="none" stroke="rgba(74,176,232,0.3)" stroke-width="6" stroke-dasharray="4 4"/>
+            <!-- checkmark draw -->
+            <polyline points="44,58 60,76 96,42" fill="none" stroke="#4ab0e8" stroke-width="5"
+              stroke-linecap="round" stroke-linejoin="round"
+              stroke-dasharray="80" stroke-dashoffset="80"
+              style="animation:checkDraw .8s 1s ease forwards"/>
+            <!-- pulse rings -->
+            <circle cx="70" cy="53" r="52" fill="none" stroke="#4ab0e8" stroke-width="1" opacity="0"
+              style="animation:ringExpand 2.5s 1.5s ease-out infinite"/>
+            <circle cx="70" cy="53" r="52" fill="none" stroke="#4ab0e8" stroke-width=".5" opacity="0"
+              style="animation:ringExpand 2.5s 2.2s ease-out infinite"/>
+            <text x="70" y="104" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#4ab0e8" letter-spacing="2" opacity=".6">ISO 45001 : 2018</text>
+          </svg>
+        </div>
+
+        <div style="padding:1.5rem;border:1px solid rgba(74,176,232,0.2);background:rgba(30,111,168,0.06)">
+          <p style="font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(242,237,216,0.4);margin-bottom:.8rem">Safety Methodologies</p>
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+            <span class="cert-badge visible" style="border-color:rgba(74,176,232,0.4);color:var(--sky)">⚗ HAZOP</span>
+            <span class="cert-badge visible" style="border-color:rgba(74,176,232,0.4);color:var(--sky)">🔍 HIRA</span>
+            <span class="cert-badge visible" style="border-color:rgba(74,176,232,0.4);color:var(--sky)">📋 HRA</span>
+            <span class="cert-badge visible" style="border-color:rgba(74,176,232,0.4);color:var(--sky)">🛡 JSA</span>
+            <span class="cert-badge visible" style="border-color:rgba(74,176,232,0.4);color:var(--sky)">♻ Responsible Care</span>
+          </div>
+        </div>
+
+        <div style="margin-top:2rem">
+          <p style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--sky);margin-bottom:1rem">CSR Spending Growth</p>
+          <div class="csr-timeline">
+            <div class="csr-item" id="csr1"><p class="csr-year">FY22</p><p class="csr-amount">₹37.98 Lakhs</p><p class="csr-label">Baseline year</p></div>
+            <div class="csr-item" id="csr2"><p class="csr-year">FY25</p><p class="csr-amount">₹147.98 Lakhs</p><p class="csr-label">289% growth over 3 years</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.5rem;color:var(--sky)">CSR Impact Areas</h4>
+        <div class="csr-programs">
+
+          <!-- Education -->
+          <div class="prog-item" id="p1">
+            <div class="prog-icon-box">
+              <svg viewBox="0 0 54 54" width="54" height="54" xmlns="http://www.w3.org/2000/svg">
+                <g style="animation:capBounce 2s ease-in-out infinite;transform-origin:27px 27px">
+                  <polygon points="27,8 48,20 27,32 6,20" fill="#4ab0e8"/>
+                  <rect x="24" y="20" width="6" height="16" rx="2" fill="#1e6fa8"/>
+                  <rect x="20" y="35" width="14" height="5" rx="2.5" fill="#4ab0e8"/>
+                </g>
+                <circle cx="10" cy="14" r="3.5" fill="#e8c84a" style="animation:starPop .6s 1.2s ease both;transform:scale(0);transform-origin:10px 14px"/>
+                <circle cx="44" cy="11" r="3" fill="#4ec98a" style="animation:starPop .6s 1.7s ease both;transform:scale(0);transform-origin:44px 11px"/>
+                <circle cx="47" cy="32" r="2.5" fill="#e8c84a" style="animation:starPop .6s 2.2s ease both;transform:scale(0);transform-origin:47px 32px"/>
+              </svg>
+            </div>
+            <div><p class="prog-title">Education</p><p class="prog-desc">Higher education sponsorship for economically disadvantaged students; infrastructure support for government schools in surrounding communities.</p></div>
+          </div>
+
+          <!-- Healthcare -->
+          <div class="prog-item" id="p2">
+            <div class="prog-icon-box">
+              <svg viewBox="0 0 54 54" width="54" height="54" xmlns="http://www.w3.org/2000/svg">
+                <path d="M27,46 Q8,32 8,20 A11,11 0 0,1 27,16 A11,11 0 0,1 46,20 Q46,32 27,46Z"
+                  fill="#e05555" style="animation:heartBeat 1.3s ease-in-out infinite"/>
+                <polyline points="4,27 10,27 14,18 19,36 24,22 27,30 32,27 50,27"
+                  fill="none" stroke="white" stroke-width="2" stroke-linecap="round"
+                  stroke-dasharray="280" stroke-dashoffset="280"
+                  style="animation:ecgDraw 2s 1s ease forwards"/>
+              </svg>
+            </div>
+            <div><p class="prog-title">Healthcare</p><p class="prog-desc">Donation of dialysis machines, support for pediatric cancer treatment, and regular free eye camps for underserved populations.</p></div>
+          </div>
+
+          <!-- Livelihood / Women Empowerment -->
+          <div class="prog-item" id="p3">
+            <div class="prog-icon-box">
+              <svg viewBox="0 0 54 54" width="54" height="54" xmlns="http://www.w3.org/2000/svg">
+                <!-- fabric waves -->
+                <path d="M2,36 Q14,26 26,36 Q38,46 50,36" fill="none" stroke="#e8c84a" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+                <path d="M2,42 Q14,32 26,42 Q38,52 50,42" fill="none" stroke="#c9a227" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+                <!-- needle sewing -->
+                <g style="animation:needleSew 1.1s ease-in-out infinite;transform-origin:27px 18px">
+                  <line x1="27" y1="6" x2="27" y2="32" stroke="#f2edd8" stroke-width="2.5" stroke-linecap="round"/>
+                  <ellipse cx="27" cy="9" rx="3.5" ry="4.5" fill="none" stroke="#f2edd8" stroke-width="1.8"/>
+                  <path d="M24,32 L27,37 L30,32" fill="#f2edd8"/>
+                </g>
+                <!-- thread -->
+                <path d="M27,32 Q42,38 48,34" fill="none" stroke="#e8c84a" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+              </svg>
+            </div>
+            <div><p class="prog-title">Livelihood &amp; Women Empowerment</p><p class="prog-desc">Vocational training in tailoring and Tanjore painting for economically marginalized women, promoting financial independence.</p></div>
+          </div>
+
+          <!-- Human Rights -->
+          <div class="prog-item" id="p4">
+            <div class="prog-icon-box">
+              <svg viewBox="0 0 54 54" width="54" height="54" xmlns="http://www.w3.org/2000/svg">
+                <!-- raised hand -->
+                <g style="animation:handRaise 2s ease-in-out infinite;transform-origin:22px 35px">
+                  <rect x="17" y="26" width="18" height="20" rx="4" fill="#4ab0e8" opacity=".9"/>
+                  <rect x="18" y="13" width="5" height="17" rx="3" fill="#4ab0e8"/>
+                  <rect x="24" y="10" width="5" height="19" rx="3" fill="#4ab0e8"/>
+                  <rect x="30" y="12" width="5" height="18" rx="3" fill="#4ab0e8"/>
+                  <rect x="12" y="24" width="5" height="14" rx="3" fill="#4ab0e8"/>
+                </g>
+                <!-- ZERO circle + slash -->
+                <circle cx="41" cy="13" r="9" fill="none" stroke="#c0392b" stroke-width="2"
+                  stroke-dasharray="57" stroke-dashoffset="57"
+                  style="animation:zeroStroke 1s 1s ease forwards"/>
+                <line x1="34" y1="20" x2="48" y2="6" stroke="#c0392b" stroke-width="2.5"
+                  stroke-dasharray="20" stroke-dashoffset="20"
+                  style="animation:strikeLine 1s 1.6s ease forwards"/>
+              </svg>
+            </div>
+            <div><p class="prog-title">Human Rights</p><p class="prog-desc">Zero tolerance for child labor, forced labor, and sexual harassment. Quarterly internal human rights due diligence audits conducted company-wide.</p></div>
+          </div>
+
+        </div><!-- /csr-programs -->
+      </div>
+    </div><!-- /social-layout -->
+  </section>
+  </div>
+</div><!-- /gate-soc -->
+
+<div class="section-divider"></div>
+
+<!-- GOVERNANCE GATE -->
+<div class="gate-wrapper gate-gov" id="gate-gov">
+  <div class="gate-panel left"><div class="gate-label" style="color:var(--amber)">CORPORATE</div></div>
+  <div class="gate-panel right"><div class="gate-label" style="color:var(--amber)">GOVERNANCE</div></div>
+  <div class="gate-content">
+  <section class="section">
+    <p class="sec-tag gov-color">03 — Corporate Governance</p>
+    <h2 class="sec-title">Integrity &amp; <span class="gov-color">Accountability</span></h2>
+    <p class="sec-desc">Joint-sector governance structure with independent assurance, comprehensive policy frameworks, and multi-stakeholder board oversight.</p>
+
+    <div class="gov-grid">
+      <!-- Joint sector — animated balance scales -->
+      <div class="gov-cell" id="g1">
+        <div style="height:86px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
+          <svg viewBox="0 0 130 80" width="130" height="80" xmlns="http://www.w3.org/2000/svg">
+            <line x1="65" y1="10" x2="65" y2="70" stroke="#c9a227" stroke-width="3" stroke-linecap="round"/>
+            <line x1="20" y1="26" x2="110" y2="26" stroke="#e8c84a" stroke-width="2.5" stroke-linecap="round"
+              style="transform-origin:65px 26px;animation:scaleBalance 3.5s ease-in-out infinite"/>
+            <g style="transform-origin:20px 26px;animation:scaleBalance 3.5s ease-in-out infinite">
+              <line x1="20" y1="26" x2="20" y2="44" stroke="#c9a227" stroke-width="1.5"/>
+              <path d="M8,44 Q20,48 32,44" fill="none" stroke="#e8c84a" stroke-width="3" stroke-linecap="round"/>
+              <text x="20" y="58" text-anchor="middle" font-family="DM Mono,monospace" font-size="5.5" fill="#c9a227">ANUPAM</text>
+            </g>
+            <g style="transform-origin:110px 26px;animation:scaleBalance 3.5s ease-in-out infinite">
+              <line x1="110" y1="26" x2="110" y2="44" stroke="#c9a227" stroke-width="1.5"/>
+              <path d="M98,44 Q110,48 122,44" fill="none" stroke="#e8c84a" stroke-width="3" stroke-linecap="round"/>
+              <text x="110" y="58" text-anchor="middle" font-family="DM Mono,monospace" font-size="5.5" fill="#c9a227">TIDCO</text>
+            </g>
+            <text x="65" y="75" text-anchor="middle" font-family="DM Mono,monospace" font-size="6.5" fill="#e8c84a" letter-spacing="1.5" opacity=".6">BALANCE</text>
+          </svg>
+        </div>
+        <h3 class="gov-cell-title">Joint Sector Structure</h3>
+        <p class="gov-cell-body">Board representation from Anupam Rasayan India Limited and Tamil Nadu Government (TIDCO), ensuring balance of professional management and regulatory oversight. A unique public-private partnership model.</p>
+      </div>
+
+      <!-- Board Committees — animated document stack -->
+      <div class="gov-cell" id="g2">
+        <div style="height:86px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
+          <svg viewBox="0 0 130 80" width="130" height="80" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="20" width="34" height="44" rx="3" fill="none" stroke="#c9a227" stroke-width="1.5" opacity="0"
+              style="animation:docSlide .5s .1s ease forwards"/>
+            <rect x="48" y="14" width="34" height="44" rx="3" fill="none" stroke="#e8c84a" stroke-width="1.5" opacity="0"
+              style="animation:docSlide .5s .4s ease forwards"/>
+            <rect x="84" y="18" width="34" height="44" rx="3" fill="rgba(201,162,39,0.08)" stroke="#c9a227" stroke-width="2" opacity="0"
+              style="animation:docSlide .5s .7s ease forwards"/>
+            <line x1="90" y1="30" x2="112" y2="30" stroke="#e8c84a" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+            <line x1="90" y1="38" x2="112" y2="38" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+            <line x1="90" y1="46" x2="105" y2="46" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
+            <polyline points="88,54 95,62 110,50" fill="none" stroke="#4ec98a" stroke-width="2.8" stroke-linecap="round"
+              stroke-dasharray="28" stroke-dashoffset="28" style="animation:checkDraw .6s 1.3s ease forwards"/>
+          </svg>
+        </div>
+        <h3 class="gov-cell-title">Board Committees</h3>
+        <p class="gov-cell-body">Functional committees: Audit, Nomination &amp; Remuneration, Stakeholders' Relationship, CSR Committee, and Risk Management Committee — covering all critical governance domains.</p>
+      </div>
+
+      <!-- Policy Framework — animated alarm bell -->
+      <div class="gov-cell" id="g3">
+        <div style="height:86px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
+          <svg viewBox="0 0 130 80" width="130" height="80" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(65,42)">
+              <g style="animation:bellWave 2.5s ease-in-out infinite;transform-origin:0 -10px">
+                <path d="M-22,0 Q-24,-30 0,-34 Q24,-30 22,0 Z"
+                  style="animation:alarmFlash 2.5s ease-in-out infinite;fill:var(--amber)"/>
+                <rect x="-5" y="0" width="10" height="6" rx="2" fill="#c9a227"/>
+                <circle cx="0" cy="8" r="5" fill="#c9a227"/>
+              </g>
+              <!-- ring waves -->
+              <circle r="38" fill="none" stroke="#e8c84a" stroke-width="1.5" opacity="0" style="animation:ringExpand 2.5s ease-out infinite"/>
+              <circle r="38" fill="none" stroke="#e8c84a" stroke-width="1" opacity="0" style="animation:ringExpand 2.5s .8s ease-out infinite"/>
+              <!-- exclamation -->
+              <text x="30" y="-10" font-family="Playfair Display,serif" font-size="30" font-weight="900"
+                fill="#c0392b" style="animation:alarmFlash 1.8s ease-in-out infinite">!</text>
+            </g>
+            <text x="65" y="75" text-anchor="middle" font-family="DM Mono,monospace" font-size="6" fill="#c9a227" letter-spacing="2" opacity=".65">VIGIL MECHANISM</text>
+          </svg>
+        </div>
+        <h3 class="gov-cell-title">Policy Framework</h3>
+        <p class="gov-cell-body">Robust policies: Related Party Transactions, Insider Trading Prevention, Whistle Blower Vigil Mechanism, and Anti-Corruption — all aligned with SEBI regulations and best-practice governance standards.</p>
+      </div>
+    </div>
+
+    <!-- BRSR -->
+    <div style="padding:2.5rem;border:1px solid rgba(201,162,39,0.25);background:rgba(201,162,39,0.04);position:relative;overflow:hidden;margin-top:2rem">
+      <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;border:1px solid rgba(201,162,39,0.15);animation:pulseRing 3s ease-out infinite"></div>
+      <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;border:1px solid rgba(201,162,39,0.08);animation:pulseRing 3s .8s ease-out infinite"></div>
+      <p style="font-size:.55rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(201,162,39,0.5);margin-bottom:1rem">BRSR Third-Party Assurance</p>
+      <p style="font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--amber);margin-bottom:.8rem">TÜV SÜD South Asia</p>
+      <p style="font-size:.72rem;color:rgba(242,237,216,0.5);line-height:1.8;max-width:600px">Independent Limited Assurance of TANFAC's sustainability disclosures, ensuring accuracy and full compliance with SEBI guidelines. This external verification elevates credibility beyond self-reported metrics.</p>
+    </div>
+
+    <div class="certification-strip" style="margin-top:2rem">
+      <div class="cert-badge" id="cb1">✅ ISO 45001:2018</div>
+      <div class="cert-badge" id="cb2">🌿 Responsible Care Member</div>
+      <div class="cert-badge" id="cb3">📊 BRSR Compliant</div>
+      <div class="cert-badge" id="cb4">🔍 SEBI Guidelines</div>
+      <div class="cert-badge" id="cb5">♻ Zero Pollution Certified</div>
+    </div>
+  </section>
+  </div>
+</div><!-- /gate-gov -->
+
+<footer class="footer">
+  <div class="footer-logo">TANFAC</div>
+  <p class="footer-sub">Tanfac Industries Limited · NSE: TANFAC · ESG Research Report</p>
+  <p class="footer-disclaimer">This report is prepared for informational and research purposes only. The ESG scores and analysis are based on publicly available BRSR disclosures, company filings, and third-party certification data. This does not constitute financial advice.</p>
+</footer>
+
+<script>
+/* === CURSOR === */
+const cur=document.getElementById('cur'),curRing=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx-6+'px';cur.style.top=my-6+'px'});
+(function ar(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curRing.style.left=rx-20+'px';curRing.style.top=ry-20+'px';requestAnimationFrame(ar)})();
+
+/* === PARTICLES === */
+const cv=document.getElementById('particles'),c=cv.getContext('2d');
+let W,H,P=[];
+function rsz(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight}
+rsz();window.addEventListener('resize',rsz);
+const pc=['rgba(78,201,138,','rgba(74,176,232,','rgba(201,162,39,'];
+for(let i=0;i<65;i++)P.push({x:Math.random()*1920,y:Math.random()*1080,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*1.4+.3,col:pc[i%3],a:Math.random()*.4+.1});
+(function dp(){c.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;c.beginPath();c.arc(p.x,p.y,p.r,0,Math.PI*2);c.fillStyle=p.col+p.a+')';c.fill()});
+for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<90){c.beginPath();c.moveTo(P[i].x,P[i].y);c.lineTo(P[j].x,P[j].y);c.strokeStyle=`rgba(78,201,138,${.05*(1-d/90)})`;c.lineWidth=.5;c.stroke()}}requestAnimationFrame(dp)})();
+
+/* === COUNTER === */
+function ac(id,target,dur=2000){const el=document.getElementById(id);if(!el)return;let s=null;(function step(ts){if(!s)s=ts;const p=Math.min((ts-s)/dur,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(e*target).toLocaleString();if(p<1)requestAnimationFrame(step)})(0)}
+
+/* === GATE OBSERVER === */
+const gObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting&&!e.target.classList.contains('open')){
+      // slight delay for dramatic effect
+      setTimeout(()=>e.target.classList.add('open'),120);
+    }
+  });
+},{threshold:0.1});
+document.querySelectorAll('.gate-wrapper').forEach(g=>gObs.observe(g));
+
+/* === ELEMENT OBSERVER === */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const t=e.target;
+    if(t.classList.contains('env-card'))  t.classList.add('visible');
+    if(t.classList.contains('csr-item'))  t.classList.add('visible');
+    if(t.classList.contains('prog-item')) t.classList.add('visible');
+    if(t.classList.contains('gov-cell'))  setTimeout(()=>t.classList.add('visible'),(parseInt(t.id.slice(-1))||1)*160);
+    if(t.classList.contains('cert-badge'))setTimeout(()=>t.classList.add('visible'),(parseInt(t.id.slice(-1))||1)*100);
+    if(t.id==='co2-1')ac('co2-1',1047);
+    if(t.id==='co2-2')ac('co2-2',5156);
+    if(t.id==='ring-env')   t.style.strokeDashoffset='0';
+    if(t.id==='ring-energy')t.style.strokeDashoffset=''+(314*.28);
+    if(t.id==='ring-ghg')   t.style.strokeDashoffset=''+(314*.15);
+    if(t.id==='train-bar'){t.style.width='88%';let n=0;const iv=setInterval(()=>{n+=.5;const el=document.getElementById('train-val');if(el)el.textContent=n.toFixed(1)+' hrs';if(n>=53.06)clearInterval(iv)},28)}
+    if(t.id==='iso-bar')t.style.width='100%';
+    if(t.id==='acc-bar')t.style.width='100%';
+    io.unobserve(t);
+  });
+},{threshold:.18});
+
+document.querySelectorAll('.env-card,.csr-item,.prog-item,.gov-cell,.cert-badge,#co2-1,#co2-2,#ring-env,#ring-energy,#ring-ghg,#train-bar,#iso-bar,#acc-bar')
+  .forEach(el=>io.observe(el));
+
+document.querySelectorAll('.env-card').forEach((c,i)=>c.style.transitionDelay=i*.09+'s');
+document.querySelectorAll('.prog-item').forEach((c,i)=>c.style.transitionDelay=i*.13+'s');
+
+/* ringExpand needs r to animate via CSS trick — we use a fallback below */
+/* Fix: ringExpand uses transform:scale to mimic r change */
+const ringExpandStyle=document.createElement('style');
+ringExpandStyle.textContent=`
+@keyframes ringExpand{0%{r:4;opacity:.6}100%{r:68;opacity:0}}
+`;
+document.head.appendChild(ringExpandStyle);
+</script>
+</body>
+</html>
